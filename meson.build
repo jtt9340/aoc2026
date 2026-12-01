@@ -6,16 +6,32 @@ project(
     default_options: ['warning_level=3', 'cpp_std=c++23'],
 )
 
-catch2_proj = subproject('catch2')
-catch2_dep = catch2_proj.get_variable('catch2_dep')
+catch2_proj = subproject('catch2', default_options: ['optimization=2'])
+catch2_dep = catch2_proj.get_variable('catch2_with_main_dep')
 
-dependencies = [catch2_dep]
+num_days_implemented = 1
+day_sources = []
+foreach day : range(num_days_implemented)
+    day_sources += files(f'days/day@day@.cpp')
+endforeach
 
-exe = executable(
+aoc_exe = executable(
     'aoc2026',
-    'aoc2026.cpp',
+    sources: files(
+        'aoc2026.cpp',
+    ) + day_sources,
     install: true,
-    dependencies: dependencies,
 )
 
-test('basic', exe)
+test_exe = executable(
+    'aoc2026_tests',
+    sources: day_sources,
+    dependencies: [catch2_dep],
+    cpp_args: ['-DCATCH_CONFIG_FAST_COMPILE', '-DTESTING'],
+)
+
+test(
+    'unit_tests',
+    test_exe,
+    workdir: meson.current_source_dir()
+)
